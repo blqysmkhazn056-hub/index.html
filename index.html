@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>متجر التطبيقات</title>
+
+<style>
+body {
+    font-family: Arial;
+    margin: 0;
+    padding: 20px;
+    background: linear-gradient(135deg, #1e3c72, #2a5298);
+    color: white;
+}
+
+h1 {
+    text-align: center;
+}
+
+.apps {
+    display: grid;
+    grid-template-columns: repeat(auto-fill,minmax(250px,1fr));
+    gap: 15px;
+}
+
+.card {
+    background: white;
+    color: black;
+    padding: 15px;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 0 15px rgba(0,0,0,0.3);
+}
+
+.card img {
+    width: 100px;
+    height: 100px;
+    border-radius: 20px;
+    object-fit: cover;
+}
+
+.card a {
+    display: inline-block;
+    margin-top: 10px;
+    background: green;
+    color: white;
+    padding: 6px 10px;
+    border-radius: 6px;
+    text-decoration: none;
+}
+
+.admin-box {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+}
+
+.dashboard {
+    display: none;
+    background: white;
+    color: black;
+    padding: 15px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+}
+
+.settings-btn {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    background: white;
+    color: black;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    border: none;
+    cursor: pointer;
+    font-size: 20px;
+}
+
+.settings-panel {
+    display: none;
+    position: fixed;
+    right: 10px;
+    top: 60px;
+    background: white;
+    color: black;
+    padding: 15px;
+    border-radius: 15px;
+    width: 250px;
+}
+</style>
+</head>
+
+<body>
+
+<button class="settings-btn" onclick="toggleSettings()">⚙️</button>
+
+<div class="settings-panel" id="settingsPanel">
+    <h3>الإعدادات</h3>
+    <p>👨‍💻 المبرمج: <b>هشام علي</b></p>
+    <p>🏢 الشركة: <b>اسمك</b></p>
+    <hr>
+    <label>تغيير لون الخلفية:</label><br><br>
+    <input type="color" onchange="changeBackground(this.value)">
+</div>
+
+<div class="admin-box">
+    <input type="password" id="adminPass" placeholder="كلمة المرور">
+    <button onclick="checkPassword()">دخول</button>
+</div>
+
+<h1>📱 متجر التطبيقات</h1>
+
+<div class="dashboard" id="dashboard">
+    <h3>لوحة التحكم</h3>
+    <input type="text" id="appName" placeholder="اسم التطبيق"><br><br>
+    <input type="text" id="appImage" placeholder="رابط صورة التطبيق"><br><br>
+    <input type="text" id="appLink" placeholder="رابط التطبيق"><br><br>
+    <textarea id="appDesc" placeholder="وصف مختصر"></textarea><br><br>
+    <button onclick="addApp()">إضافة تطبيق</button>
+</div>
+
+<div class="apps" id="appsContainer"></div>
+
+<script>
+let isAdmin = false;
+
+function toggleSettings() {
+    const panel = document.getElementById("settingsPanel");
+    panel.style.display = panel.style.display === "block" ? "none" : "block";
+}
+
+function changeBackground(color) {
+    document.body.style.background = color;
+}
+
+function checkPassword() {
+    const pass = document.getElementById("adminPass").value;
+    if (pass === "123321") {
+        isAdmin = true;
+        document.getElementById("dashboard").style.display = "block";
+        alert("تم الدخول كمدير ✅");
+        loadApps();
+    } else {
+        alert("كلمة المرور غير صحيحة ❌");
+    }
+}
+
+function loadApps() {
+    const apps = JSON.parse(localStorage.getItem("apps")) || [];
+    const container = document.getElementById("appsContainer");
+    container.innerHTML = "";
+
+    apps.forEach((app, index) => {
+        container.innerHTML += `
+        <div class="card">
+            <img src="${app.image}">
+            <h3>${app.name}</h3>
+            <p>${app.desc}</p>
+            <a href="${app.link}" target="_blank">تحميل</a>
+            ${isAdmin ? `<br><button onclick="deleteApp(${index})">❌ حذف</button>` : ""}
+        </div>
+        `;
+    });
+}
+
+function addApp() {
+    const name = document.getElementById("appName").value;
+    const image = document.getElementById("appImage").value;
+    const link = document.getElementById("appLink").value;
+    const desc = document.getElementById("appDesc").value;
+
+    if (!name || !image || !link) {
+        alert("املأ جميع الحقول");
+        return;
+    }
+
+    const apps = JSON.parse(localStorage.getItem("apps")) || [];
+    apps.push({ name, image, link, desc });
+    localStorage.setItem("apps", JSON.stringify(apps));
+
+    loadApps();
+}
+
+function deleteApp(index) {
+    const apps = JSON.parse(localStorage.getItem("apps")) || [];
+    apps.splice(index, 1);
+    localStorage.setItem("apps", JSON.stringify(apps));
+    loadApps();
+}
+
+loadApps();
+</script>
+
+</body>
+</html>
